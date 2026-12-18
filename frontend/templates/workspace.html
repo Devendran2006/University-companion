@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-shell{% if view == 'admin' %} admin-shell{% endif %}" data-view="{{ view }}">
+  <aside class="sidebar">
+    <a class="side-brand" href="/dashboard">
+      <img class="side-brand-emblem" src="/static/images/Bharathidasan%20University%20Emblem.png" alt="Bharathidasan University emblem">
+      <span class="side-brand-name"><b>University</b><b>Companion</b></span>
+    </a>
+    <div class="side-section">WORKSPACE</div>
+    {% if user.role == "student" %}
+    <nav class="side-nav">
+      <a href="/dashboard" class="{{ 'active' if active_page == 'dashboard' else '' }}"><i>⌂</i><span>Dashboard</span></a>
+      <a href="/upload" class="{{ 'active' if active_page == 'upload' else '' }}"><i>⇧</i><span>Upload Documents</span></a>
+      <a href="/chat" class="{{ 'active' if active_page == 'chat' else '' }}"><i>▣</i><span>Chat with AI</span></a>
+      <a href="/history" class="{{ 'active' if active_page == 'history' else '' }}"><i>◷</i><span>Chat History</span></a>
+    </nav>
+    {% else %}
+    <div class="side-section">ADMIN WORKSPACE</div>
+    <nav class="side-nav admin-side-nav">
+      <a href="/admin" class="active"><i>⌂</i><span>Overview</span></a>
+      <a href="/admin#pending"><i>⇩</i><span>Pending Review</span></a>
+      <a href="/admin#approved"><i>▤</i><span>Approved Documents</span></a>
+      <a href="/admin#student-uploads" data-admin-nav="student-uploads"><i>♟</i><span>Manage Student Uploads</span></a>
+      <a href="/admin#official-upload"><i>＋</i><span>Upload Resources</span></a>
+      <a href="/admin#indexing"><i>⚙</i><span>Document Indexing</span></a>
+    </nav>
+    {% endif %}
+    <div class="sidebar-bottom">
+      <div class="side-user"><div class="avatar">{{ user.name[:1]|upper }}</div><div><b>{{ user.name }}</b><small>{% if view == "chat" %}{{ user.email }}{% else %}{{ 'Administrator' if user.role == 'admin' else user.department }}{% endif %}</small></div></div>
+      <button class="logout-link" data-logout>↪ <span>Logout</span></button>
+    </div>
+  </aside>
+  <main class="main-area">
+    <header class="workspace-topbar">
+      <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-label="Toggle navigation">☰</button>
+      <div class="workspace-topbar-right">
+        {% if view == "chat" %}
+        <button class="new-chat-button" id="new-chat" type="button"><span>＋</span> New Chat</button>
+        {% else %}
+        <span class="topbar-greeting">{{ user.name }}</span>
+        <span class="topbar-notification" aria-label="Notifications">♧</span>
+        {% endif %}
+      </div>
+    </header>
+    <div class="content">
+      {% if view == "dashboard" %}
+      <section class="dashboard-welcome">
+        <div class="dashboard-welcome-copy">
+          <span class="dashboard-eyebrow">YOUR BDU INFORMATION ASSISTANT</span>
+          <h1>Welcome, {{ user.name.split(' ')[0] }}! <span>👋</span></h1>
+          <p>Ask anything about Bharathidasan University...</p>
+        </div>
+        <div class="dashboard-campus" role="img" aria-label="Bharathidasan University campus"></div>
+      </section>
+      <section class="dashboard-actions" aria-label="Student workspace shortcuts">
+        <a class="dashboard-action-card" href="/upload">
+          <span class="dashboard-action-icon">⇧</span>
+          <h2>Upload Documents</h2>
+          <p>Share BDU related files</p>
+          <small>Maximum 5 files per student</small>
+        </a>
+        <a class="dashboard-action-card" href="/chat">
+          <span class="dashboard-action-icon">▣</span>
+          <h2>Start Chat</h2>
+          <p>Get instant answers</p>
+          <small>Ask about BDU resources</small>
+        </a>
+        <a class="dashboard-action-card" href="/history">
+          <span class="dashboard-action-icon">◷</span>
+          <h2>View History</h2>
+          <p>Your past chats</p>
+          <small>Continue a conversation</small>
+        </a>
+      </section>
+      <section class="dashboard-tip"><span>♧</span><p><b>Tip:</b> Upload your department notes, syllabus or notices to help everyone!</p></section>
+      <section class="dashboard-usage" id="student-stats" aria-label="Your account summary">
+        <span><b id="stat-uploads">— / 5</b><small>Uploaded</small></span>
+        <span><b id="stat-approved">—</b><small>Approved</small></span>
+        <span><b id="stat-pending">—</b><small>Pending review</small></span>
+        <span><b id="stat-chats">—</b><small>Conversations</small></span>
+        <small id="stat-remaining" class="usage-remaining">Loading your upload quota</small>
+      </section>
+      {% elif view == "upload" %}
+      <div class="workspace-page-heading"><span class="workspace-page-icon">⇧</span><div><h1>Upload Documents</h1><p>Share BDU related files (Max 5 files per user)</p></div></div>
+      <section class="upload-quota"><div><b>Your upload allowance</b><p>Maximum 5 files per student · 10 MB per file</p></div><strong id="quota-count">Loading…</strong></section>
+      <form id="upload-form" class="upload-panel">
+        <div class="upload-method-grid">
+          <label class="upload-method"><span class="upload-method-icon">▤</span><b>Documents</b><small>PDF, DOCX, XLSX, TXT</small><input type="file" id="upload-documents" multiple accept=".pdf,.docx,.txt,.xlsx"><span class="upload-select-label">Choose files</span></label>
+          <label class="upload-method"><span class="upload-method-icon">▧</span><b>Photos</b><small>JPG, PNG, JPEG</small><input type="file" id="upload-photos" multiple accept=".png,.jpg,.jpeg"><span class="upload-select-label">Choose photos</span></label>
+          <label class="upload-method"><span class="upload-method-icon">◎</span><b>Camera</b><small>Capture a document</small><input type="file" id="upload-camera" accept="image/*" capture="environment"><span class="upload-select-label">Open camera</span></label>
+        </div>
+        <label class="upload-dropzone" for="upload-documents"><span>⇧</span><b>Drag & drop files here</b><small>or click to browse your documents</small></label>
+        <div id="selected-files" class="selected-files"></div>
+        <div class="upload-note"><b>ⓘ What happens next?</b><p>Your files are securely stored as pending submissions. An administrator reviews each file. Only approved files are indexed and added to the shared BDU knowledge base.</p></div>
+        <button class="btn primary" type="submit">Submit for Admin Review <span>→</span></button>
+      </form>
+      {% elif view == "chat" %}
+      <section class="chat-workspace">
+        <section class="chat-panel reference-chat-panel">
+          <div id="chat-messages" class="chat-messages">
+            <div class="empty-chat">
+              <div class="empty-bot">✦</div>
+              <h2>Hello, {{ user.name.split(' ')[0] }}!</h2>
+              <p>Ask me about BDU syllabus, examinations, regulations, notices and academic information.</p>
+              <div class="suggestion-row">
+                <button class="suggestion" type="button">What is the attendance requirement?</button>
+                <button class="suggestion" type="button">Where can I find exam information?</button>
+              </div>
+            </div>
+          </div>
+          <form id="chat-form" class="chat-composer reference-chat-composer">
+            <label class="attach-button" title="Upload documents, photos or a camera image" aria-label="Attach files">
+              <input id="chat-attach" type="file" multiple accept=".pdf,.docx,.txt,.xlsx,.png,.jpg,.jpeg">
+              <span aria-hidden="true">＋</span>
+            </label>
+            <input id="chat-question" type="text" placeholder="Type your question here..." autocomplete="off" required>
+            <button class="send-button" type="submit" aria-label="Send message">➤</button>
+          </form>
+          <p class="chat-disclaimer">Answers are generated from available approved BDU documents. Check the cited source for important information.</p>
+        </section>
+      </section>
+      {% elif view == "history" %}
+      <div class="workspace-page-heading"><span class="workspace-page-icon">◷</span><div><h1>Your Chat History</h1><p>Access your previous conversations</p></div></div>
+      <div class="history-toolbar"><span id="history-count" class="muted">Loading conversations…</span><a class="btn primary" href="/chat">＋ New Chat</a></div>
+      <section id="history-list" class="history-list"></section>
+      {% elif view == "profile" %}
+      <div class="page-intro"><span class="eyebrow blue">ACCOUNT INFORMATION</span><h1>My Profile</h1><p class="muted">Your registered university companion account.</p></div>
+      <section class="profile-card"><div class="profile-avatar">{{ user.name[:1]|upper }}</div><h2>{{ user.name }}</h2><p class="muted">{{ user.email }}</p><div class="profile-details"><div><small>Full Name</small><b>{{ user.name }}</b></div><div><small>Email Address</small><b>{{ user.email }}</b></div><div><small>Department</small><b>{{ user.department }}</b></div><div><small>Account Role</small><b>Student</b></div></div></section>
+      {% elif view == "admin" %}
+      <div id="admin-overview-view" class="admin-page-view">
+      <section class="admin-hero">
+        <div class="admin-hero-copy">
+          <span class="admin-eyebrow">BHARATHIDASAN UNIVERSITY · ADMIN PORTAL</span>
+          <h1>Welcome back, {{ user.name.split(' ')[0] }} <span>✦</span></h1>
+          <p>Manage university resources, review student submissions and keep the BDU knowledge base up to date.</p>
+          <a class="admin-hero-link" href="#pending">Review pending uploads <span>→</span></a>
+        </div>
+        <div class="admin-hero-art" aria-hidden="true"><div class="admin-art-orbit orbit-one"></div><div class="admin-art-orbit orbit-two"></div><div class="admin-art-icon">⌂</div><span class="admin-art-dot dot-one"></span><span class="admin-art-dot dot-two"></span></div>
+      </section>
+
+      <div class="admin-section-title admin-overview-title"><div><span class="admin-kicker">AT A GLANCE</span><h2>Knowledge Base Overview</h2><p>Live document review and indexing status.</p></div><span class="admin-live-pill"><i></i> Admin workspace</span></div>
+      <section class="admin-stats" id="admin-stats">
+        <article class="admin-stat-card pending-stat"><span class="admin-stat-icon">◷</span><div><span class="stat-label">Pending Review</span><strong id="a-pending">—</strong><small>Awaiting your decision</small></div></article>
+        <article class="admin-stat-card approved-stat"><span class="admin-stat-icon">✓</span><div><span class="stat-label">Approved</span><strong id="a-approved">—</strong><small>Accepted resources</small></div></article>
+        <article class="admin-stat-card rejected-stat"><span class="admin-stat-icon">×</span><div><span class="stat-label">Rejected</span><strong id="a-rejected">—</strong><small>Not added to knowledge base</small></div></article>
+        <article class="admin-stat-card indexed-stat"><span class="admin-stat-icon">✧</span><div><span class="stat-label">Indexed</span><strong id="a-indexed">—</strong><small>Available to AI assistant</small></div></article>
+      </section>
+
+      <section class="admin-section admin-upload-section" id="official-upload">
+        <div class="admin-section-heading"><div><span class="admin-kicker">OFFICIAL RESOURCES</span><h2>Upload University Documents</h2><p>Publish trusted BDU materials directly to the approved resources list.</p></div><span class="admin-section-badge">Admin upload</span></div>
+        <form id="admin-upload-form" class="admin-upload-panel">
+          <label class="admin-dropzone" for="admin-upload-files"><input type="file" id="admin-upload-files" multiple accept=".pdf,.docx,.txt,.xlsx,.png,.jpg,.jpeg"><span class="admin-upload-icon">⇧</span><b>Drop official documents here</b><small>or <em>browse files</em> from your computer</small><span class="admin-file-types">PDF · DOCX · TXT · XLSX · PNG · JPG <i>Max 10 MB per file</i></span></label>
+          <div class="admin-upload-actions"><div id="admin-selected-files" class="selected-files"></div><button class="btn primary admin-upload-submit" type="submit"><span>＋</span> Upload Official Documents</button></div>
+        </form>
+      </section>
+
+      <section class="admin-section" id="pending">
+        <div class="admin-section-heading"><div><span class="admin-kicker">ACTION REQUIRED</span><h2>Pending Student Uploads</h2><p>Review each student contribution before it enters the shared knowledge base.</p></div><span class="admin-section-badge pending-badge">Needs review</span></div>
+        <div id="pending-list" class="admin-document-list"></div>
+      </section>
+
+      <section class="admin-section" id="approved">
+        <div class="admin-section-heading"><div><span class="admin-kicker">RESOURCE LIBRARY</span><h2>Approved Documents</h2><p>Official and student-submitted files accepted for the BDU knowledge base.</p></div><span class="admin-section-badge approved-badge">Approved library</span></div>
+        <div id="approved-list" class="admin-document-list"></div>
+      </section>
+
+      <section class="admin-section admin-index-section" id="indexing">
+        <div class="admin-index-copy"><span class="admin-kicker">RAG KNOWLEDGE PIPELINE</span><h2>Document Indexing</h2><p>Process approved documents so the AI assistant can retrieve information from them.</p><div id="indexing-result" class="admin-index-status">Indexing status will appear here.</div></div>
+        <button class="btn primary admin-index-button" id="run-indexing" type="button"><span>✧</span> Process Approved Documents</button>
+      </section>
+      </div>
+
+      <section id="admin-student-uploads-view" class="admin-page-view admin-student-uploads-page" hidden>
+        <div class="admin-uploads-heading">
+          <div><span class="admin-kicker">STUDENT CONTRIBUTIONS</span><h1>Manage Student Uploads</h1><p>Review and manage documents submitted by BDU students.</p></div>
+          <a class="admin-back-link" href="/admin">← Back to Overview</a>
+        </div>
+        <div class="admin-uploads-toolbar">
+          <div><strong>Student Uploads</strong><span id="student-uploads-count">Loading uploads…</span></div>
+          <label class="admin-uploads-search"><span>⌕</span><input id="student-uploads-search" type="search" placeholder="Search student, department or file…" autocomplete="off"></label>
+        </div>
+        <div class="admin-uploads-table-wrap">
+          <table class="admin-uploads-table">
+            <thead><tr><th>#</th><th>Student Name</th><th>Department</th><th>File Name</th><th>Type</th><th>Upload Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="student-uploads-body"><tr><td colspan="8">Loading student uploads…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="admin-uploads-footnote">Showing student submissions received by the university portal. Use the search field to narrow the list.</p>
+      </section>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

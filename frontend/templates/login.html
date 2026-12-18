@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block body %}
+<main class="login-page">
+
+    <!-- LEFT: BHARATHIDASAN UNIVERSITY -->
+    <section class="login-brand-panel">
+
+        <div class="bdu-brand-content">
+
+            <div class="bdu-emblem">
+                <img
+                    src="/static/images/Bharathidasan%20University%20Emblem.png"
+                    alt="Bharathidasan University Emblem">
+            </div>
+
+            <h1 class="bdu-university-name">
+                Bharathidasan<br>
+                University
+            </h1>
+
+            <p class="bdu-tagline">
+                Learn · Grow · Excel
+            </p>
+
+        </div>
+
+        <div class="bdu-campus-image">
+            <img
+                src="/static/images/bdu-campus.png"
+                alt="Bharathidasan University Campus"
+            >
+        </div>
+
+    </section>
+
+
+    <!-- RIGHT: UNIVERSITY COMPANION LOGIN -->
+    <section class="login-form-panel">
+
+        <div class="login-content">
+
+            <header class="companion-heading">
+
+                <div class="graduation-icon" aria-hidden="true">
+                    <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+                        <path d="M60 6 6 30l54 24 54-24L60 6Z"/>
+                        <path d="M26 50v18c0 7 15 16 34 16s34-9 34-16V50L60 63 26 50Z"/>
+                        <path d="M108 34v30" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/>
+                        <circle cx="108" cy="68" r="6"/>
+                    </svg>
+                </div>
+
+                <h1>University Companion</h1>
+
+                <p>
+                    An AI-Powered Assistant for BDU Students
+                </p>
+
+            </header>
+
+
+            <div class="login-card">
+
+                <h2>Login to Your Account</h2>
+
+                <p class="login-description">
+                    Access your personalized AI assistant
+                </p>
+
+
+                <form id="login-form" class="login-form">
+
+                    <!-- EMAIL -->
+                    <div class="login-input-group">
+
+                        <span class="input-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+                                <path d="m3.5 7 8.5 6.5L20.5 7"/>
+                            </svg>
+                        </span>
+
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="Email Address"
+                            required
+                            autocomplete="username"
+                        >
+
+                    </div>
+
+
+                    
+        <!-- PASSWORD -->
+        <div class="login-input-group">
+
+            <span class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>
+                    <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+                    <circle cx="12" cy="15.5" r="1.2" fill="currentColor"/>
+                </svg>
+            </span>
+
+            <input
+                id="login-password"
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+                autocomplete="current-password"
+            >
+
+            <button
+                type="button"
+                class="password-toggle"
+                id="toggle-password"
+                aria-label="Show password"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="m4 4 16 16"/>
+                </svg>
+            </button>
+
+        </div>
+
+        <!-- FORGOT PASSWORD -->
+        <div class="forgot-password-row">
+            <a href="/forgot-password">Forgot Password?</a>
+        </div>
+
+        <!-- LOGIN BUTTON -->
+        <button type="submit" class="login-submit-btn">
+            Login
+        </button>
+
+        </form>
+
+
+                <!-- DIVIDER -->
+                <div class="login-divider">
+                    <span></span>
+                    <p>or</p>
+                    <span></span>
+                </div>
+
+
+                <!-- SIGN UP -->
+                <p class="signup-text">
+                    Don't have an account?
+                    <a href="/register">Sign Up</a>
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <footer class="login-footer">
+            © Bharathidasan University · University Companion
+        </footer>
+
+    </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const passwordInput = document.getElementById("login-password");
+    const toggleButton = document.getElementById("toggle-password");
+
+    if (!passwordInput || !toggleButton) return;
+
+    const slash = toggleButton.querySelector("svg path:last-child");
+
+    toggleButton.addEventListener("click", function () {
+        const isHidden = passwordInput.type === "password";
+
+        passwordInput.type = isHidden ? "text" : "password";
+
+        toggleButton.setAttribute(
+            "aria-label",
+            isHidden ? "Hide password" : "Show password"
+        );
+
+        toggleButton.setAttribute(
+            "aria-pressed",
+            isHidden ? "true" : "false"
+        );
+
+        if (slash) {
+            slash.style.display = isHidden ? "none" : "block";
+        }
+    });
+});
+</script>
+
+{% endblock %}

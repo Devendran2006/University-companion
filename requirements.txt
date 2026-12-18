@@ -1,0 +1,21 @@
+streamlit
+python-dotenv
+pymupdf
+python-docx
+pandas
+openpyxl
+pytesseract
+Pillow
+sentence-transformers
+chromadb
+google-generativeai
+bcrypt
+google-genai
+groq
+
+# FastAPI + server-rendered HTML frontend
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+itsdangerous
